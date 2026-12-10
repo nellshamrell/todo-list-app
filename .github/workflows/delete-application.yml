@@ -14,7 +14,7 @@ on:
       environment:
         description: 'GitHub Environment name'
         required: true
-        default: 'todo-demo-mike-aks'
+        default: 'todo-demo-canvasless'
       application:
         description: 'Name of the application to delete'
         required: true
@@ -76,7 +76,7 @@ jobs:
     # must skip this deployment-producing job and use its confirmed provider.
     if: ${{ inputs.approved_deployment_id == '' && inputs.approved_run_id == '' && inputs.approved_run_attempt == '' && inputs.approved_provider == '' && inputs.approved_force_proof == '' }}
     runs-on: ubuntu-24.04
-    environment: ${{ inputs.environment || 'todo-demo-mike-aks' }}
+    environment: ${{ inputs.environment || 'todo-demo-canvasless' }}
     outputs:
       provider: ${{ steps.detect.outputs.provider }}
     steps:
@@ -101,7 +101,7 @@ jobs:
     if: ${{ !cancelled() && ((needs.detect.result == 'success' && needs.detect.outputs.provider == 'azure') || (needs.detect.result == 'skipped' && inputs.approved_deployment_id != '' && inputs.approved_run_id != '' && inputs.approved_run_attempt != '' && inputs.approved_provider == 'azure')) }}
     uses: ./.github/workflows/delete-azure.yml
     with:
-      environment: ${{ inputs.environment || 'todo-demo-mike-aks' }}
+      environment: ${{ inputs.environment || 'todo-demo-canvasless' }}
       resource_type: application
       name: ${{ inputs.application }}
       approved_deployment_id: ${{ inputs.approved_deployment_id }}
