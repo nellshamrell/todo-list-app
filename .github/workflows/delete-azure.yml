@@ -152,32 +152,11 @@ jobs:
           AZURE_AKS_CLUSTER_NAME: ${{ vars.AZURE_AKS_CLUSTER_NAME }}
           AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         run: |
-          umask 077
           az aks get-credentials \
             --resource-group "$AZURE_AKS_RESOURCE_GROUP" \
             --name "$AZURE_AKS_CLUSTER_NAME" \
             --subscription "$AZURE_SUBSCRIPTION_ID" \
             --file "$RADIUS_TARGET_KUBECONFIG"
-
-          # Radius mounts this kubeconfig into pods without Azure CLI or kubelogin.
-          # Use a short-lived AKS token from this job's existing Azure OIDC login.
-          aks_token="$(az account get-access-token \
-            --subscription "$AZURE_SUBSCRIPTION_ID" \
-            --resource 6dae42f8-4368-4678-94ff-3960e28e3630 \
-            --query accessToken -o tsv)"
-          if [[ ! "$aks_token" =~ ^[A-Za-z0-9._-]+$ ]]; then
-            echo "::error::Azure CLI did not return an AKS access token"
-            exit 1
-          fi
-          echo "::add-mask::$aks_token"
-          token_config="$(mktemp "${RADIUS_TARGET_KUBECONFIG}.XXXXXX")"
-          trap 'rm -f -- "$token_config"' EXIT
-          kubectl --kubeconfig "$RADIUS_TARGET_KUBECONFIG" config view --raw --minify -o json |
-            jq -e --rawfile token <(printf '%s' "$aks_token") \
-              'if (.users | length) == 1 then .users[0].user = {token: $token}
-               else error("Expected one AKS user in the current context") end' > "$token_config"
-          unset aks_token
-          mv "$token_config" "$RADIUS_TARGET_KUBECONFIG"
 
       - name: Set up control plane
         uses: radius-project/ai-extensions/.github/extension/actions/setup-control-plane@f2fde12375d95145aed5a1dd3e448d71e43d11b2
