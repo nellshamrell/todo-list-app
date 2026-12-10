@@ -17,7 +17,7 @@ on:
       environment:
         description: 'GitHub Environment name'
         required: true
-        default: 'todo-demo-rehearsal'
+        default: 'todo-demo-mike-aks'
       image:
         description: 'Container image passed only when the application template declares the image parameter'
         required: false
@@ -62,7 +62,7 @@ jobs:
   detect:
     name: Detect provider
     runs-on: ubuntu-24.04
-    environment: ${{ inputs.environment || 'todo-demo-rehearsal' }}
+    environment: ${{ inputs.environment || 'todo-demo-mike-aks' }}
     outputs:
       provider: ${{ steps.detect.outputs.provider }}
     steps:
@@ -92,7 +92,7 @@ jobs:
     if: ${{ needs.detect.outputs.provider == 'azure' }}
     uses: ./.github/workflows/run-rad-commands-azure.yml
     with:
-      environment: ${{ inputs.environment || 'todo-demo-rehearsal' }}
+      environment: ${{ inputs.environment || 'todo-demo-mike-aks' }}
       image: ${{ inputs.image }}
       rad_commands: ${{ inputs.rad_commands }}
       app_file: ${{ inputs.app_file }}
